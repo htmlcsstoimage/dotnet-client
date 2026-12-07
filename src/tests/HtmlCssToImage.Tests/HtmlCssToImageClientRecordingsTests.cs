@@ -96,6 +96,28 @@ public class HtmlCssToImageClientRecordingsTests
     }
 
     [Fact]
+    public async Task CreateRecordingBatchAsync_InheritsDurationAndReturnsOrderedRecordings()
+    {
+        Respond(async (request, ct) =>
+        {
+            Assert.Equal(HttpMethod.Post, request.Method);
+            Assert.Equal("/v1/recording/batch", request.RequestUri!.AbsolutePath);
+            var body = JsonNode.Parse(await request.Content!.ReadAsStringAsync(ct));
+            Assert.True(JsonNode.DeepEquals(body, JsonNode.Parse("""
+                {"default_options":{"html":"<p>Demo</p>","duration_ms":3000},"variations":[{"duration_ms":0,"html":"One"},{"duration_ms":0,"html":"Two","actions":[]}]}
+                """)));
+            return JsonResponse(HttpStatusCode.OK, """
+                {"recordings":[{"id":"first","status_url":"s1","recording_url":"r1"},{"id":"second","status_url":"s2","recording_url":"r2"}]}
+                """);
+        });
+        using var result = await CreateClient().CreateRecordingBatchAsync(
+            new CreateHtmlCssRecordingRequest { Html = "<p>Demo</p>", DurationMs = 3000 },
+            [new() { Html = "One", DurationMs = 0 }, new() { Html = "Two", DurationMs = 0, Actions = [] }], TestContext.Current.CancellationToken);
+        Assert.True(result.Success);
+        Assert.Equal(["first", "second"], result.Response!.Select(item => item.Id).ToArray());
+    }
+
+    [Fact]
     public void RecordingOptions_SerializeNestedActionsAndPreserveEmptyBranches()
     {
         var request = new CreateHtmlCssRecordingRequest
@@ -313,6 +335,7 @@ public class HtmlCssToImageClientRecordingsTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     public async Task RecordingOperations_MapApiErrors(int operation)
     {
         Respond((_, _) => Task.FromResult(JsonResponse(HttpStatusCode.Forbidden, """
@@ -330,7 +353,8 @@ public class HtmlCssToImageClientRecordingsTests
                 return CheckError(await client.CreateRecordingAsync(new CreateUrlRecordingRequest { Url = "https://example.com", DurationMs = 1000 }, ct));
             case 1: return CheckError(await client.FetchRecordingStatusAsync("rec_1", ct));
             case 2: return CheckError(await client.DeleteRecordingAsync("rec_1", ct));
-            default: return CheckError(await client.DeleteRecordingBatchAsync(["rec_1"], ct));
+            case 3: return CheckError(await client.DeleteRecordingBatchAsync(["rec_1"], ct));
+            default: return CheckError(await client.CreateRecordingBatchAsync<CreateUrlRecordingRequest>(null, [new() { Url = "https://example.com", DurationMs = 1000 }], ct));
         }
     }
 
@@ -350,6 +374,7 @@ public class HtmlCssToImageClientRecordingsTests
     [InlineData(1)]
     [InlineData(2)]
     [InlineData(3)]
+    [InlineData(4)]
     public async Task RecordingOperations_PropagateCancellation(int operation)
     {
         using var cts = new CancellationTokenSource();

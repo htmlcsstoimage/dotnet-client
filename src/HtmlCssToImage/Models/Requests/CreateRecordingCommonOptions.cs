@@ -99,7 +99,7 @@ public abstract class CreateRecordingCommonOptions : ICreateRecordingRequestBase
     public RequestOverride[]? RequestOverrides { get; set; }
 
     /// <summary>
-    /// Requested recording duration in milliseconds. Accepts 500 to 30000, or up to 90000 with <see cref="RecordingDurationMode.Target"/>. <see cref="DurationMode"/> controls how actions fit into this duration.
+    /// Requested recording duration in milliseconds. A batch variation can use zero to inherit the shared duration. Accepts 500 to 30000, or up to 90000 with <see cref="RecordingDurationMode.Target"/>. <see cref="DurationMode"/> controls how actions fit into this duration.
     /// <see href="https://docs.htmlcsstoimage.com/parameters/duration_ms/">Read the duration_ms documentation for more information.</see>
     /// </summary>
     public required int DurationMs { get; set; }

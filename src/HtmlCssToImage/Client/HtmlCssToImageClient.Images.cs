@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.Net.Http.Json;
+using System.Text.Json.Serialization.Metadata;
 using HtmlCssToImage.Helpers;
 using HtmlCssToImage.Models.Requests;
 using HtmlCssToImage.Models.Responses;
@@ -74,23 +75,24 @@ public partial class HtmlCssToImageClient
             throw new UnreachableException();
         }
 
-        return await CreateBatchResultAsync(response, cancellationToken).ConfigureAwait(false);
+        return await CreateBatchResultAsync(response, JsonContext.Default.CreateImageBatchResponse, batch => batch.Images, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
     public async Task<ApiResult<CreateImageResponse[]?>> CreateTemplatedImageBatchAsync(CreateTemplatedImageBatchRequest request, CancellationToken cancellationToken = default)
     {
         var response = await _client.PostAsJsonAsync(BATCH_TEMPLATED_URL, request, JsonContext.Default.CreateTemplatedImageBatchRequest, cancellationToken).ConfigureAwait(false);
-        return await CreateBatchResultAsync(response, cancellationToken).ConfigureAwait(false);
+        return await CreateBatchResultAsync(response, JsonContext.Default.CreateImageBatchResponse, batch => batch.Images, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
     public Task<ApiResult<CreateImageResponse[]?>> CreateTemplatedImageBatchAsync(TemplatedBatchImageOptions? defaultOptions, IEnumerable<TemplatedBatchImageOptions> variations, CancellationToken cancellationToken = default) =>
         CreateTemplatedImageBatchAsync(new CreateTemplatedImageBatchRequest { DefaultOptions = defaultOptions, Variations = variations.ToList() }, cancellationToken);
 
-    private static async Task<ApiResult<CreateImageResponse[]?>> CreateBatchResultAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    private static async Task<ApiResult<TItem[]?>> CreateBatchResultAsync<TBatch, TItem>(HttpResponseMessage response,
+        JsonTypeInfo<TBatch> jsonType, Func<TBatch, TItem[]> items, CancellationToken cancellationToken) where TBatch : class
     {
-        var result = new ApiResult<CreateImageResponse[]?>()
+        var result = new ApiResult<TItem[]?>()
         {
             HttpResponseMessage = response,
             StatusCode = (int)response.StatusCode,
@@ -100,10 +102,8 @@ public partial class HtmlCssToImageClient
         {
             if (response.IsSuccessStatusCode)
             {
-                var response_data =
-                    await response.Content.ReadFromJsonAsync<CreateImageBatchResponse>(
-                        JsonContext.Default.CreateImageBatchResponse, cancellationToken);
-                result.Response = response_data?.Images ?? [];
+                var batch = await response.Content.ReadFromJsonAsync(jsonType, cancellationToken).ConfigureAwait(false);
+                result.Response = batch == null ? [] : items(batch) ?? [];
             }
             else
             {

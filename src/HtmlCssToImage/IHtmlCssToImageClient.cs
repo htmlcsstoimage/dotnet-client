@@ -31,6 +31,12 @@ public interface IHtmlCssToImageClient
     /// <returns>The created or deduplicated recording, or API error details. The recording URL can be embedded or requested immediately; a request made before the recording is finished waits and then returns it.</returns>
     public Task<ApiResult<CreateRecordingResponse?>> CreateRecordingAsync<T>(T request, CancellationToken cancellationToken = default) where T : ICreateRecordingRequestBase;
 
+    /// <summary>Creates a new recording for each variation and returns the recordings in order.</summary>
+    public Task<ApiResult<CreateRecordingResponse[]?>> CreateRecordingBatchAsync<T>(CreateRecordingBatchRequest<T> request, CancellationToken cancellationToken = default) where T : ICreateRecordingRequestBase;
+
+    /// <summary>Creates a recording batch with shared defaults and per-recording overrides.</summary>
+    public Task<ApiResult<CreateRecordingResponse[]?>> CreateRecordingBatchAsync<T>(T? defaultOptions, IEnumerable<T> variations, CancellationToken cancellationToken = default) where T : ICreateRecordingRequestBase;
+
     /// <summary>Fetches a recording's current lifecycle status, attempts, and most recent error.</summary>
     /// <param name="recordingId">The recording ID.</param>
     /// <param name="cancellationToken">A cancellation token for the API request.</param>

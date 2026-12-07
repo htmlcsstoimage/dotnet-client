@@ -110,6 +110,24 @@ using var batchDeleted = await client.DeleteRecordingBatchAsync(["first-id", "se
 
 Both delete methods return `ApiResult<bool?>` with a response of `true` when the API accepts deletion. `DeleteRecordingBatchAsync` (like `DeleteImageBatchAsync`) returns a successful result without sending a request when given no IDs. All recording methods accept a `CancellationToken`.
 
+### Create a batch of recordings
+
+Record two pages with the same viewport and duration. Set each variation’s duration to zero to inherit the shared duration. Each gets its own recording ID and media URL in request order. [Batch recording API reference](https://docs.htmlcsstoimage.com/getting-started/using-the-api/#batch-recording-creation)
+
+```csharp
+using var batch = await client.CreateRecordingBatchAsync(
+    new CreateUrlRecordingRequest { Url = "https://example.com/", DurationMs = 3000, ViewportWidth = 1280, ViewportHeight = 720 },
+    [
+        new() { Url = "https://example.com/", DurationMs = 0 },
+        new() { Url = "https://example.com/about", DurationMs = 0 }
+    ]);
+if (batch.Success)
+{
+    foreach (var recording in batch.Response!)
+        Console.WriteLine(recording.RecordingUrl);
+}
+```
+
 See the [recording guide](https://docs.htmlcsstoimage.com/getting-started/recordings/), [actions reference](https://docs.htmlcsstoimage.com/parameters/actions/), and [trigger reference](https://docs.htmlcsstoimage.com/parameters/trigger/) for examples and available options.
 
 ## Creating Images

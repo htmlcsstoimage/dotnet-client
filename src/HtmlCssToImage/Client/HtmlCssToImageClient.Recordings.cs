@@ -37,6 +37,35 @@ public partial class HtmlCssToImageClient
     }
 
     /// <inheritdoc />
+    public Task<ApiResult<CreateRecordingResponse[]?>> CreateRecordingBatchAsync<T>(T? defaultOptions,
+        IEnumerable<T> variations, CancellationToken cancellationToken = default) where T : ICreateRecordingRequestBase =>
+        CreateRecordingBatchAsync(new CreateRecordingBatchRequest<T> { DefaultOptions = defaultOptions, Variations = variations.ToList() }, cancellationToken);
+
+    /// <inheritdoc />
+    public async Task<ApiResult<CreateRecordingResponse[]?>> CreateRecordingBatchAsync<T>(CreateRecordingBatchRequest<T> request,
+        CancellationToken cancellationToken = default) where T : ICreateRecordingRequestBase
+    {
+        HttpResponseMessage response;
+        if (request is CreateRecordingBatchRequest<CreateUrlRecordingRequest> urlRequest)
+        {
+            response = await _client.PostAsJsonAsync($"{CREATE_RECORDING_PATH}/batch", urlRequest,
+                JsonContext.Default.CreateRecordingBatchRequestCreateUrlRecordingRequest, cancellationToken).ConfigureAwait(false);
+        }
+        else if (request is CreateRecordingBatchRequest<CreateHtmlCssRecordingRequest> htmlRequest)
+        {
+            response = await _client.PostAsJsonAsync($"{CREATE_RECORDING_PATH}/batch", htmlRequest,
+                JsonContext.Default.CreateRecordingBatchRequestCreateHtmlCssRecordingRequest, cancellationToken).ConfigureAwait(false);
+        }
+        else
+        {
+            throw new UnreachableException();
+        }
+
+        return await CreateBatchResultAsync(response, JsonContext.Default.CreateRecordingBatchResponse,
+            batch => batch.Recordings, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
     public async Task<ApiResult<RecordingStatusResponse?>> FetchRecordingStatusAsync(string recordingId,
         CancellationToken cancellationToken = default)
     {
