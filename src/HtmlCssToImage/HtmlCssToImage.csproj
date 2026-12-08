@@ -4,7 +4,7 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <IsPackable>true</IsPackable>
-        <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
+        <TargetFrameworks>net9.0;net10.0;net11.0</TargetFrameworks>
         <Title>HTML/CSS To Image Client</Title>
         <Description>Official .NET client for the HTML/CSS to Image API. HTML/CSS or URL Screenshots, rendered exactly like Google Chrome.</Description>
         <IsAotCompatible>true</IsAotCompatible>
@@ -25,7 +25,7 @@
 
     <ItemGroup>
         <CompilerVisibleProperty Include="Version" />
-        <PackageReference Include="FancyEnumGenerator" Version="0.1.2" PrivateAssets="analyzers;build;buildTransitive;contentFiles" />
+        <PackageReference Include="FancyEnumGenerator" Version="1.0.0" PrivateAssets="analyzers;build;buildTransitive;contentFiles" />
     </ItemGroup>
 
     <Target Name="GenerateVersionFile" BeforeTargets="BeforeBuild">

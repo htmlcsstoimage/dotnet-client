@@ -73,18 +73,18 @@ jobs:
     permissions:
       contents: write
       id-token: write
-    strategy:
-      matrix:
-        dotnet: [ '9.0.x', '10.0.x' ]
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Set up .NET Core
+      - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ matrix.dotnet }}
+          dotnet-version: |
+            9.0.x
+            10.0.x
+            11.0.x
 
       - name: Get Version
         id: get_version
@@ -101,14 +101,14 @@ jobs:
           fi
 
       - run: dotnet --info
-      - name: Build solution and run all tests
-        run: dotnet test
+      - name: Build solution
+        run: dotnet build -c Release /p:Version=${{ steps.get_version.outputs.VERSION }}
+      - name: Run tests on each target framework
+        run: dotnet test -c Release --no-build
       - name: pack
-        if: matrix.dotnet == '10.0.x'
         run: |
-          dotnet pack -c Release -o output /p:Version=${{ steps.get_version.outputs.VERSION }}
+          dotnet pack -c Release --no-build -o output /p:Version=${{ steps.get_version.outputs.VERSION }}
       - name: Upload Artifact
-        if: matrix.dotnet == '10.0.x'
         uses: actions/upload-artifact@v4
         with:
           name: nuget-packages

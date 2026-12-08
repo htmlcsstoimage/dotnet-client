@@ -3,6 +3,8 @@
 
 This repo contains a .NET client for the HTML/CSS to Image API, allowing you to generate images and video recordings (MP4, WebM, or GIF) from HTML/CSS content or URLs directly from your .NET applications, as well as helper packages for integrating with ASP.NET Core and Blazor.
 
+All four NuGet packages target .NET 9, 10, and 11. Building the repository requires the .NET 11 SDK.
+
 ## Quick Start
 
 

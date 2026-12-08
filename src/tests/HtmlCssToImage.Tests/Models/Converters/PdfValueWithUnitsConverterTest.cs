@@ -10,12 +10,7 @@ public class PdfValueWithUnitsConverterTest
     private readonly JsonSerializerOptions _jsonOptions = JsonContext.Default.Options;
 
     [Theory]
-    [InlineData("12.34px", 12.34, PdfUnit.PIXELS)]
-    [InlineData("50%", 50, PdfUnit.PERCENTAGE)]
-    [InlineData("5.2cm", 5.2, PdfUnit.CENTIMETERS)]
-    [InlineData("4.56in", 4.56, PdfUnit.INCHES)]
-    [InlineData("100mm", 100, PdfUnit.MILLIMETERS)]
-    [InlineData("72.5pt", 72.5, PdfUnit.POINTS)]
+    [ClassData<PdfValueWithUnitsTestData>]
     public void Read_ValidStringValue_ReturnsExpectedPdfValueWithUnits(string input, decimal expectedValue, PdfUnit expectedUnit)
     {
         var json = $"\"{input}\"";
@@ -38,13 +33,8 @@ public class PdfValueWithUnitsConverterTest
     }
 
     [Theory]
-    [InlineData(12.34, PdfUnit.PIXELS, "12.34px")]
-    [InlineData(50, PdfUnit.PERCENTAGE, "50%")]
-    [InlineData(5.2, PdfUnit.CENTIMETERS, "5.2cm")]
-    [InlineData(4.56, PdfUnit.INCHES, "4.56in")]
-    [InlineData(100, PdfUnit.MILLIMETERS, "100mm")]
-    [InlineData(72.5, PdfUnit.POINTS, "72.5pt")]
-    public void Write_ValidPdfValueWithUnits_WritesExpectedJson(decimal value, PdfUnit unit, string expectedJson)
+    [ClassData<PdfValueWithUnitsTestData>]
+    public void Write_ValidPdfValueWithUnits_WritesExpectedJson(string expectedJson, decimal value, PdfUnit unit)
     {
 
         PdfValueWithUnits pdfValue = new PdfValueWithUnits(value, unit);
