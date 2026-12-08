@@ -7,7 +7,7 @@
         <ProjectReference Include="..\HtmlCssToImage\HtmlCssToImage.csproj"/>
     </ItemGroup>
     <PropertyGroup>
-        <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
+        <TargetFrameworks>net9.0;net10.0;net11.0</TargetFrameworks>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <Title>HTML/CSS To Image Razor Tag Helpers</Title>

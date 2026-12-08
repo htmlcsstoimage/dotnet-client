@@ -19,6 +19,7 @@ jobs:
           dotnet-version: |
             9.0.x
             10.0.x
+            11.0.x
       - name: Build Benchmarks
         run: dotnet build src/tests/HtmlCssToImage.Benchmarks/HtmlCssToImage.Benchmarks.csproj -c Release
       - name: Get Benchmark List
@@ -47,6 +48,7 @@ jobs:
           dotnet-version: |
             9.0.x
             10.0.x
+            11.0.x
 
       - name: Build Benchmarks
         run: dotnet build src/tests/HtmlCssToImage.Benchmarks/HtmlCssToImage.Benchmarks.csproj -c Release

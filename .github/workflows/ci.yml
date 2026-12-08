@@ -8,19 +8,21 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        dotnet: [ '9.0.x', '10.0.x' ]
     steps:
       - uses: actions/checkout@master
-      - name: Set up .NET Core
+      - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: ${{ matrix.dotnet }}
+          dotnet-version: |
+            9.0.x
+            10.0.x
+            11.0.x
 
       - run: dotnet --info
-      - name: Build solution and run all tests
-        run: dotnet test --verbosity normal -l trx --results-directory '${{ env.TEST_RESULTS }}'
+      - name: Build solution
+        run: dotnet build -c Release
+      - name: Run tests on each target framework
+        run: dotnet test -c Release --no-build --verbosity normal -l "trx;LogFilePrefix=tests" --results-directory '${{ env.TEST_RESULTS }}'
 
       - name: Publish test results
         uses: EnricoMi/publish-unit-test-result-action/linux@v2

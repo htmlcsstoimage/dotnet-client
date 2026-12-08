@@ -6,7 +6,7 @@
         <Description>Official Blazor integration for HTML/CSS to Image API. Add automated OG meta tags to your pages.</Description>
         <PackageTags>hcti;social;tags;og;ogimage;meta;api</PackageTags>
         <ImplicitUsings>enable</ImplicitUsings>
-        <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
+        <TargetFrameworks>net9.0;net10.0;net11.0</TargetFrameworks>
         <IsPackable>true</IsPackable>
     </PropertyGroup>
 
@@ -23,6 +23,11 @@
     <!-- .NET 10 specific dependencies -->
     <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
         <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="10.0.5"/>
+    </ItemGroup>
+
+    <!-- .NET 11 specific dependencies -->
+    <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+        <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="11.0.0"/>
     </ItemGroup>
 
     <ItemGroup>
